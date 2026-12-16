@@ -1,0 +1,60 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: speakmate-backend
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///./data/speakmate.db
+      - RECORDING_DIRECTORY=/app/recordings
+      - TURN_SERVER_URL=${TURN_SERVER_URL:-turn:coturn:3478}
+    volumes:
+      - speakmate_data:/app/data
+      - speakmate_recordings:/app/recordings
+    depends_on:
+      - coturn
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  analysis-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: speakmate-analysis-worker
+    restart: unless-stopped
+    command: ["python", "-m", "app.workers.runner"]
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite:///./data/speakmate.db
+      - RECORDING_DIRECTORY=/app/recordings
+    volumes:
+      - speakmate_data:/app/data
+      - speakmate_recordings:/app/recordings
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  coturn:
+    image: coturn/coturn:4.6.2
+    container_name: speakmate-coturn
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./infrastructure/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${TURN_SHARED_SECRET:-change-this-turn-shared-secret}
+
+volumes:
+  speakmate_data:
+  speakmate_recordings:

@@ -1,0 +1,50 @@
+# SpeakMate Implementation Checklist
+
+Tracking incremental implementation across all 13 phases.
+
+- [x] **Phase 1: Project setup, architecture and design system**
+  - [x] Monorepo folder structure (`mobile/`, `backend/`, `infrastructure/`, root configs)
+  - [x] `.env.example`, `.gitignore`, checklist initialized
+  - [x] Mobile theme/design system tokens, typography, reusable UI primitives
+- [x] **Phase 2: Authentication, backend SQLite and mobile SQLite**
+  - [x] Backend SQLite engine (FKs, WAL, busy_timeout), SQLAlchemy models, Alembic migrations
+  - [x] Password hashing (Argon2), JWT access + rotating refresh tokens
+  - [x] Auth & profile REST endpoints
+  - [x] Mobile Expo SQLite migrations + SecureStore token manager + Zustand auth store
+  - [x] Splash, Onboarding, Login, Registration, Profile Setup screens
+- [x] **Phase 3: Conversation scheduling, exploration and acceptance**
+  - [x] Conversation CRUD, UTC storage, overlap & past-time validation
+  - [x] Atomic accept transaction, self-accept & blocked-user prevention
+  - [x] Home dashboard, Explore, Conversation Details, Create/Edit, Upcoming, History screens
+- [x] **Phase 4: Real-time WebSocket communication**
+  - [x] Authenticated WebSocket connection manager, heartbeat, room validation, resync
+  - [x] Real-time event broadcasting (`request_accepted`, `conversation_cancelled`, `participant_joined`, etc.)
+- [x] **Phase 5: Functional WebRTC voice calling between two users**
+  - [x] Backend `aiortc` room manager with `MediaRelay` track fan-out (A <-> B)
+  - [x] Mobile `react-native-webrtc` peer connection, ICE/STUN/TURN, mute, speaker/earpiece, reconnect
+  - [x] Active Call UI with circular timer, waveform indicator, prompts sheet
+- [x] **Phase 6: Call duration enforcement, waiting room and recording consent**
+  - [x] Server-authoritative 10-minute timer, 1-min & 10-sec warnings, grace period no-show handling
+  - [x] Waiting room & explicit recording consent & withdrawal flow
+- [x] **Phase 7: Separate audio recording and post-call processing**
+  - [x] Separate `participant_a.wav` and `participant_b.wav` recording on Python server
+  - [x] Persistent SQLite `analysis_jobs` queue, startup recovery, retention cleanup worker
+- [x] **Phase 8: Faster Whisper transcription and Python communication analysis**
+  - [x] Faster Whisper transcription (auto language detection, segments, words, silent/error handling)
+  - [x] LanguageTool grammar analysis, NLTK vocabulary, Librosa/VAD fluency, filler detection
+- [x] **Phase 9: OpenRouter AI feedback integration**
+  - [x] OpenRouter HTTP client (`openrouter/free`), PII redaction, prompt injection defense, Pydantic schema validation
+  - [x] Bounded retries, exponential backoff, rate-limit & fallback handling
+- [x] **Phase 10: Detailed feedback reports and offline synchronisation**
+  - [x] Processing stages screen, Detailed AI Feedback screen, Transcript screen
+  - [x] Mobile SQLite offline report sync & viewing
+- [x] **Phase 11: Progress tracking, achievements and notifications**
+  - [x] Progress overview, history charts, calendar, achievements & streaks
+  - [x] Expo Notifications (local reminders + server Expo push + deep linking)
+- [x] **Phase 12: Safety features, settings and account management**
+  - [x] Block/unblock, report user + admin review endpoint, export data, delete account
+  - [x] Profile, Edit Profile, Settings (theme/notifications), Blocked Users, Report, Privacy & Guidelines screens
+- [x] **Phase 13: Security review, testing, deployment configuration and documentation**
+  - [x] Backend unit & integration tests + mobile TypeScript typecheck
+  - [x] Coturn & Docker Compose setup, Android build config
+  - [x] Comprehensive `README.md` & manual mobile testing checklist
